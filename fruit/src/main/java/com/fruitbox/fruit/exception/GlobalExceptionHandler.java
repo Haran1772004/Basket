@@ -17,10 +17,10 @@ import java.util.Map;
 
 @RestControllerAdvice
 @Slf4j
-public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
+public class GlobalExceptionHandler  {
 
     /**
-     * Handle validation errors
+     * Handle validation errors (400 Bad Request)
      */
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<ApiResponse<Map<String, String>>> handleValidationExceptions(
@@ -33,20 +33,20 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
             errors.put(fieldName, errorMessage);
         });
 
-        ApiResponse<Map<String, String>> response = ApiResponse.<Map<String, String>>builder()
-                .success(false)
-                .message("Validation failed")
-                .error("Invalid request parameters")
-                .data(errors)
-                .build();
+        log.warn("Validation failed: {}", errors);
 
         return ResponseEntity
                 .status(HttpStatus.BAD_REQUEST)
-                .body(response);
+                .body(ApiResponse.<Map<String, String>>builder()
+                        .success(false)
+                        .message("Validation failed")
+                        .error("Invalid request parameters")
+                        .data(errors)
+                        .build());
     }
 
     /**
-     * Handle ResourceNotFoundException
+     * Handle ResourceNotFoundException (404 Not Found)
      */
     @ExceptionHandler(ResourceNotFoundException.class)
     public ResponseEntity<ApiResponse<?>> handleResourceNotFoundException(
@@ -54,14 +54,13 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
             WebRequest request) {
         log.warn("Resource not found: {}", ex.getMessage());
 
-        ApiResponse<?> response = ApiResponse.error(ex.getMessage(), "Resource not found");
         return ResponseEntity
                 .status(HttpStatus.NOT_FOUND)
-                .body(response);
+                .body(ApiResponse.error(ex.getMessage(), "Resource not found"));
     }
 
     /**
-     * Handle BadRequestException
+     * Handle BadRequestException (400 Bad Request)
      */
     @ExceptionHandler(BadRequestException.class)
     public ResponseEntity<ApiResponse<?>> handleBadRequestException(
@@ -69,14 +68,13 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
             WebRequest request) {
         log.warn("Bad request: {}", ex.getMessage());
 
-        ApiResponse<?> response = ApiResponse.error(ex.getMessage(), "Bad request");
         return ResponseEntity
                 .status(HttpStatus.BAD_REQUEST)
-                .body(response);
+                .body(ApiResponse.error(ex.getMessage(), "Bad request"));
     }
 
     /**
-     * Handle UnauthorizedException
+     * Handle UnauthorizedException (401 Unauthorized)
      */
     @ExceptionHandler(UnauthorizedException.class)
     public ResponseEntity<ApiResponse<?>> handleUnauthorizedException(
@@ -84,14 +82,13 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
             WebRequest request) {
         log.warn("Unauthorized: {}", ex.getMessage());
 
-        ApiResponse<?> response = ApiResponse.error(ex.getMessage(), "Unauthorized");
         return ResponseEntity
                 .status(HttpStatus.UNAUTHORIZED)
-                .body(response);
+                .body(ApiResponse.error(ex.getMessage(), "Unauthorized"));
     }
 
     /**
-     * Handle AccessDeniedException
+     * Handle AccessDeniedException (403 Forbidden)
      */
     @ExceptionHandler(AccessDeniedException.class)
     public ResponseEntity<ApiResponse<?>> handleAccessDeniedException(
@@ -99,14 +96,13 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
             WebRequest request) {
         log.warn("Access denied: {}", ex.getMessage());
 
-        ApiResponse<?> response = ApiResponse.error("You don't have permission to access this resource", "Access denied");
         return ResponseEntity
                 .status(HttpStatus.FORBIDDEN)
-                .body(response);
+                .body(ApiResponse.error("You don't have permission to access this resource", "Access denied"));
     }
 
     /**
-     * Handle all other exceptions
+     * Handle all other unexpected exceptions (500 Internal Server Error)
      */
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ApiResponse<?>> handleGlobalException(
@@ -114,9 +110,8 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
             WebRequest request) {
         log.error("Unexpected error occurred", ex);
 
-        ApiResponse<?> response = ApiResponse.error("An unexpected error occurred", ex.getMessage());
         return ResponseEntity
                 .status(HttpStatus.INTERNAL_SERVER_ERROR)
-                .body(response);
+                .body(ApiResponse.error("An unexpected error occurred", ex.getClass().getSimpleName()));
     }
 }
