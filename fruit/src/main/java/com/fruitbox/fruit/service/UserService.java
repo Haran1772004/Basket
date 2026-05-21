@@ -7,13 +7,19 @@ import com.fruitbox.fruit.exception.BadRequestException;
 import com.fruitbox.fruit.exception.ResourceNotFoundException;
 import com.fruitbox.fruit.exception.UnauthorizedException;
 import com.fruitbox.fruit.repository.UserRepository;
+import com.fruitbox.fruit.config.JwtConfig;
 import com.fruitbox.fruit.security.JwtUtils;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.StandardOpenOption;
 import java.time.LocalDateTime;
 import java.util.HashMap;
 import java.util.Map;
@@ -28,6 +34,9 @@ public class UserService {
 
     @Autowired
     private JwtUtils jwtUtils;
+
+    @Autowired
+    private JwtConfig jwtConfig;
 
     @Autowired
     private PasswordEncoder passwordEncoder;
@@ -123,54 +132,75 @@ public class UserService {
      * Generate authentication response with tokens
      */
     private AuthResponse generateAuthResponse(User user) {
-        // Prepare claims for token
+        String displayName = buildDisplayName(user);
         Map<String, Object> claims = new HashMap<>();
         claims.put("userId", user.getId());
-        claims.put("role", user.getRole());
+        claims.put("role", user.getRole().name());
         claims.put("email", user.getEmail());
+        claims.put("name", displayName);
 
-        // Generate tokens
-        String accessToken = jwtUtils.generateToken(user.getEmail(), claims);
+        // #region agent log
+        agentDebugLog("H4", "UserService.generateAuthResponse", "generating tokens after register/login",
+                java.util.Map.of("userId", user.getId(), "emailPresent", user.getEmail() != null));
+        // #endregion
+        String accessToken = jwtUtils.generateAccessToken(user.getEmail(), claims);
         String refreshToken = jwtUtils.generateRefreshToken(user.getEmail());
+        // #region agent log
+        agentDebugLog("H4", "UserService.generateAuthResponse", "tokens generated successfully",
+                java.util.Map.of("accessTokenLength", accessToken != null ? accessToken.length() : 0));
+        // #endregion
 
-        // Build user response
-        AuthResponse.UserResponse userResponse = AuthResponse.UserResponse.builder()
-                .id(user.getId())
-                .username(user.getUsername())
-                .email(user.getEmail())
-                .phone(user.getPhone())
-                .firstName(user.getFirstName())
-                .lastName(user.getLastName())
-                .role(user.getRole().toString())
-                .status(user.getStatus().toString())
-                .deliveryAddress(user.getDeliveryAddress())
-                .city(user.getCity())
-                .postalCode(user.getPostalCode())
-                .build();
-
-        // Build auth response
         return AuthResponse.builder()
                 .accessToken(accessToken)
                 .refreshToken(refreshToken)
                 .tokenType("Bearer")
-                .expiresIn(86400L) // 24 hours in seconds
-                .user(userResponse)
+                .expiresIn(jwtConfig.getExpiration() / 1000)
+                .user(toUserResponse(user))
                 .build();
+    }
+
+    private String buildDisplayName(User user) {
+        if (user.getFirstName() != null && !user.getFirstName().isBlank()) {
+            String last = user.getLastName() != null ? user.getLastName() : "";
+            return (user.getFirstName() + " " + last).trim();
+        }
+        return user.getUsername();
     }
 
     /**
      * Refresh access token using refresh token
      */
     public AuthResponse refreshToken(String refreshToken) {
-        if (!jwtUtils.validateToken(refreshToken)) {
-            throw new UnauthorizedException("Invalid or expired refresh token");
-        }
-
+        jwtUtils.validateRefreshToken(refreshToken);
         String email = jwtUtils.getEmailFromToken(refreshToken);
         User user = getUserByEmail(email);
-
         log.info("Refreshing token for user: {}", email);
         return generateAuthResponse(user);
+    }
+
+    /**
+     * Get currently authenticated user from security context
+     */
+    public AuthResponse.UserResponse getCurrentUser() {
+        String email = SecurityContextHolder.getContext().getAuthentication().getName();
+        User user = getUserByEmail(email);
+        return toUserResponse(user);
+    }
+
+    private AuthResponse.UserResponse toUserResponse(User user) {
+        return AuthResponse.UserResponse.builder()
+                .id(user.getId())
+                .username(user.getUsername())
+                .email(user.getEmail())
+                .phone(user.getPhone())
+                .firstName(user.getFirstName())
+                .lastName(user.getLastName())
+                .role(user.getRole().name())
+                .status(user.getStatus().name())
+                .deliveryAddress(user.getDeliveryAddress())
+                .city(user.getCity())
+                .postalCode(user.getPostalCode())
+                .build();
     }
 
     /**
@@ -186,4 +216,19 @@ public class UserService {
     public String getEmailFromToken(String token) {
         return jwtUtils.getEmailFromToken(token);
     }
+
+    // #region agent log
+    private static void agentDebugLog(String hypothesisId, String location, String message, Map<String, Object> data) {
+        try {
+            String json = String.format(
+                    "{\"sessionId\":\"e98a13\",\"hypothesisId\":\"%s\",\"location\":\"%s\",\"message\":\"%s\",\"data\":%s,\"timestamp\":%d}%n",
+                    hypothesisId, location, message.replace("\"", "'"),
+                    data.toString().replace('=', ':'),
+                    System.currentTimeMillis());
+            Files.writeString(Path.of("debug-e98a13.log"), json, StandardCharsets.UTF_8,
+                    StandardOpenOption.CREATE, StandardOpenOption.APPEND);
+        } catch (Exception ignored) {
+        }
+    }
+    // #endregion
 }

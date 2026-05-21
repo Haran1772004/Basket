@@ -1,5 +1,6 @@
 package com.fruitbox.fruit.entity;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import lombok.*;
 import org.hibernate.annotations.CreationTimestamp;
@@ -7,6 +8,7 @@ import org.hibernate.annotations.UpdateTimestamp;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.Set;
 
 @Entity
 @Table(name = "fruit_boxes")
@@ -50,4 +52,11 @@ public class FruitBox {
     @UpdateTimestamp
     @Column(nullable = false)
     private LocalDateTime updatedAt;
+
+    // RELATIONSHIPS - use @JsonIgnore to prevent circular serialization
+    @OneToMany(mappedBy = "fruitBox", cascade = CascadeType.ALL, orphanRemoval = false, fetch = FetchType.LAZY)
+    @JsonIgnore
+    private Set<Subscription> subscriptions;
+
+   
 }

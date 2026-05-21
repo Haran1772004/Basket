@@ -1,11 +1,13 @@
 package com.fruitbox.fruit.entity;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import lombok.*;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
 
 import java.time.LocalDateTime;
+import java.util.Set;
 
 @Entity
 @Table(name = "users", uniqueConstraints = {
@@ -56,6 +58,9 @@ public class User {
     @Column(name = "postal_code", length = 10)
     private String postalCode;
 
+    @Column(name = "preferred_delivery_time", length = 50)
+    private String preferredDeliveryTime; // e.g., "08:00-10:00", "14:00-16:00"
+
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     @lombok.Builder.Default
@@ -71,6 +76,19 @@ public class User {
     @UpdateTimestamp
     @Column(nullable = false)
     private LocalDateTime updatedAt;
+
+    // RELATIONSHIPS - use @JsonIgnore to prevent circular serialization
+    @OneToMany(mappedBy = "user", fetch = FetchType.LAZY)
+    @JsonIgnore
+    private Set<Subscription> subscriptions;
+
+    @OneToMany(mappedBy = "user", fetch = FetchType.LAZY)
+    @JsonIgnore
+    private Set<Order> orders;
+
+    @OneToMany(mappedBy = "user", fetch = FetchType.LAZY)
+    @JsonIgnore
+    private Set<Notification> notifications;
 
     public enum UserRole {
         CUSTOMER,

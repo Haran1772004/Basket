@@ -15,14 +15,14 @@ import java.io.IOException;
 import java.time.LocalDate;
 
 @RestController
-@RequestMapping("/api/admin/reports")
+@RequestMapping("/api/v1/admin/reports")
 @PreAuthorize("hasRole('ADMIN')") // Only Admins can download reports
 public class ReportController {
 
     @Autowired
     private ExcelReportService excelReportService;
 
-    @GetMapping("/preparation/tomorrow")
+    @GetMapping({"/preparation/tomorrow", "/preparation"})
     public ResponseEntity<byte[]> downloadPreparationReport() {
         try {
             byte[] excelFile = excelReportService.generateTomorrowPreparationReport();

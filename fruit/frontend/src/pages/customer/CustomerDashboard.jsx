@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { subscriptionApi } from '../../api/services';
+import toast from 'react-hot-toast';
 import { Package, CalendarCheck, Clock, TrendingUp, ArrowRight, Leaf } from 'lucide-react';
 import { format } from 'date-fns';
 
@@ -23,7 +24,7 @@ export default function CustomerDashboard() {
   useEffect(() => {
     subscriptionApi.getMySubscriptions(0, 5)
       .then((res) => setSubscriptions(res.data.data?.content || []))
-      .catch(() => {})
+      .catch((err) => toast.error(err.response?.data?.message || 'Failed to load subscriptions'))
       .finally(() => setLoading(false));
   }, []);
 

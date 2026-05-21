@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { subscriptionApi } from '../../api/services';
+import toast from 'react-hot-toast';
 import { format } from 'date-fns';
 import { RefreshCw } from 'lucide-react';
 
@@ -23,7 +24,7 @@ export default function AdminSubscriptionsPage() {
         setSubs(d?.content || []);
         setTotalPages(d?.totalPages || 0);
       })
-      .catch(() => {})
+      .catch((err) => toast.error(err.response?.data?.message || 'Failed to load subscriptions'))
       .finally(() => setLoading(false));
   };
 

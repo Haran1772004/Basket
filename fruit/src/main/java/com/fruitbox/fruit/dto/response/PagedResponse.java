@@ -4,6 +4,7 @@ import com.fasterxml.jackson.annotation.JsonInclude;
 import lombok.*;
 import org.springframework.data.domain.Page;
 
+import java.io.Serializable; // 1. Added this import
 import java.util.List;
 
 @Getter
@@ -12,7 +13,9 @@ import java.util.List;
 @AllArgsConstructor
 @Builder
 @JsonInclude(JsonInclude.Include.NON_NULL)
-public class PagedResponse<T> {
+// 2. Added implements Serializable here
+public class PagedResponse<T> implements Serializable { 
+    
     private List<T> content;
     private int pageNumber;
     private int pageSize;

@@ -1,7 +1,9 @@
 package com.fruitbox.fruit.scheduler;
 
+import com.fruitbox.fruit.entity.Notification;
 import com.fruitbox.fruit.entity.Subscription;
 import com.fruitbox.fruit.repository.SubscriptionRepository;
+import com.fruitbox.fruit.service.NotificationService;
 import com.fruitbox.fruit.service.SmsService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -23,35 +25,48 @@ public class NotificationScheduler {
     @Autowired
     private SmsService smsService;
 
-    /**
-     * Runs every day at 10:00 AM
-     * Cron format: Seconds Minutes Hours DayOfMonth Month DayOfWeek
-     */
+    @Autowired
+    private NotificationService notificationService;
+
     @Scheduled(cron = "0 0 10 * * ?")
     public void sendExpiryReminders() {
         LocalDate tomorrow = LocalDate.now().plusDays(1);
-        log.info("Starting Daily Notification Job for subscriptions expiring on: {}", tomorrow);
+        log.info("Starting expiry notification job for subscriptions ending on: {}", tomorrow);
 
-        // Fetch subscriptions expiring tomorrow
         List<Subscription> expiringSubs = subscriptionRepository.findByEndDateAndStatus(
-                tomorrow, 
+                tomorrow,
                 Subscription.SubscriptionStatus.ACTIVE
         );
 
+        int sent = 0;
         for (Subscription sub : expiringSubs) {
-            String customerName = sub.getUser().getFirstName();
-            String phone = sub.getUser().getPhone();
-            String boxName = sub.getFruitBox().getName();
+            try {
+                String customerName = sub.getUser().getFirstName() != null
+                        ? sub.getUser().getFirstName()
+                        : sub.getUser().getUsername();
+                String phone = sub.getUser().getPhone();
+                String boxName = sub.getFruitBox().getName();
 
-            String message = String.format(
-                    "Hi %s! Your %s subscription for '%s' expires tomorrow. Please log in to renew to avoid delivery interruption.",
-                    customerName, sub.getSubscriptionType().name(), boxName
-            );
+                String message = String.format(
+                        "Hi %s! Your %s subscription for '%s' expires tomorrow. Please log in to renew.",
+                        customerName, sub.getSubscriptionType().name(), boxName
+                );
 
-            // Send the text message!
-            smsService.sendSms(phone, message);
+                notificationService.createNotification(
+                        sub.getUser(),
+                        sub,
+                        Notification.NotificationType.SUBSCRIPTION_EXPIRY,
+                        "Subscription expiring tomorrow",
+                        message
+                );
+
+                smsService.sendSms(phone, message);
+                sent++;
+            } catch (Exception e) {
+                log.error("Failed expiry notification for subscription {}", sub.getId(), e);
+            }
         }
-        
-        log.info("Finished Notification Job. Sent {} expiry reminder SMS messages.", expiringSubs.size());
+
+        log.info("Finished expiry notification job. Processed {} subscriptions, sent {} SMS.", expiringSubs.size(), sent);
     }
 }

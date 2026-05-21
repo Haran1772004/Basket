@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { userApi } from '../../api/services';
+import toast from 'react-hot-toast';
 import { format } from 'date-fns';
 import { Search, RefreshCw, User } from 'lucide-react';
 
@@ -18,7 +19,7 @@ export default function AdminUsersPage() {
         setUsers(d?.content || []);
         setTotalPages(d?.totalPages || 0);
       })
-      .catch(() => {})
+      .catch((err) => toast.error(err.response?.data?.message || 'Failed to load customers'))
       .finally(() => setLoading(false));
   };
 

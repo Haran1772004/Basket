@@ -12,6 +12,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.util.StringUtils;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -60,11 +61,15 @@ public class AuthController {
     @PostMapping("/refresh")
     @Operation(summary = "Refresh access token", description = "Generate new access token using refresh token")
     public ResponseEntity<ApiResponse<AuthResponse>> refreshToken(
-            @RequestHeader("Authorization") String authHeader) {
+            @RequestHeader(value = "Authorization", required = false) String authHeader) {
         log.info("Refresh token request");
 
-        // Extract refresh token from header
-        String refreshToken = authHeader.replace("Bearer ", "");
+        if (!StringUtils.hasText(authHeader) || !authHeader.startsWith("Bearer ")) {
+            return ResponseEntity
+                    .status(HttpStatus.UNAUTHORIZED)
+                    .body(ApiResponse.error("Refresh token required in Authorization header", "Unauthorized"));
+        }
+        String refreshToken = authHeader.substring(7);
         AuthResponse authResponse = userService.refreshToken(refreshToken);
 
         return ResponseEntity
@@ -98,11 +103,8 @@ public class AuthController {
      */
     @GetMapping("/me")
     @Operation(summary = "Get current user", description = "Retrieve information about the authenticated user")
-    public ResponseEntity<ApiResponse<Object>> getCurrentUser() {
+    public ResponseEntity<ApiResponse<AuthResponse.UserResponse>> getCurrentUser() {
         log.info("Get current user request");
-        // This endpoint requires authentication
-        // User info can be retrieved from SecurityContextHolder.getContext().getAuthentication()
-        return ResponseEntity
-                .ok(ApiResponse.success("User retrieved successfully", null));
+        return ResponseEntity.ok(ApiResponse.success("User retrieved successfully", userService.getCurrentUser()));
     }
 }

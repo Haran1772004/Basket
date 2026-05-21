@@ -14,7 +14,7 @@ export default function AdminPaymentsPage() {
     setLoading(true);
     subscriptionApi.getAllSubscriptions(0, 50)
       .then((res) => setSubs(res.data.data?.content || []))
-      .catch(() => {})
+      .catch((err) => toast.error(err.response?.data?.message || 'Failed to load subscriptions'))
       .finally(() => setLoading(false));
   };
 
@@ -25,8 +25,8 @@ export default function AdminPaymentsPage() {
     try {
       await paymentApi.updateStatus(sub.id, {
         paymentStatus: 'PAID',
-        paymentMode: 'CASH',
-        amount: sub.price,
+        paymentMethod: 'CASH',
+        amount: sub.price ?? sub.pricePerDelivery,
         notes: 'Marked paid by admin',
       });
       toast.success(`Payment marked as PAID for ${sub.customerName || sub.id}`);

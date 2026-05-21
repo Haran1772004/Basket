@@ -12,6 +12,8 @@ import java.util.List;
 @Repository
 public interface NotificationRepository extends JpaRepository<Notification, Long> {
     Page<Notification> findByUser(User user, Pageable pageable);
+
+    Page<Notification> findByUserOrderByCreatedAtDesc(User user, Pageable pageable);
     List<Notification> findByUserAndIsReadFalse(User user);
     long countByUserAndIsReadFalse(User user);
 }

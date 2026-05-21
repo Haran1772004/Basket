@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react';
 import { analyticsApi } from '../../api/services';
-import { Users, Package, CalendarCheck, CreditCard, TrendingUp, Activity } from 'lucide-react';
+import { Users, Package, CalendarCheck, CreditCard, Activity } from 'lucide-react';
 import {
   AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, BarChart, Bar
 } from 'recharts';
+import toast from 'react-hot-toast';
 
 const StatCard = ({ icon: Icon, label, value, color, change }) => (
   <div className="stat-card">
@@ -13,7 +14,7 @@ const StatCard = ({ icon: Icon, label, value, color, change }) => (
     <div>
       <div className="stat-value">{value ?? '—'}</div>
       <div className="stat-label">{label}</div>
-      {change && <div className={`stat-change up`}>↑ {change}</div>}
+      {change && <div className="stat-change up">↑ {change}</div>}
     </div>
   </div>
 );
@@ -25,24 +26,34 @@ const chartStyle = {
 
 export default function AdminDashboard() {
   const [analytics, setAnalytics] = useState(null);
+  const [subscriptionChart, setSubscriptionChart] = useState([]);
+  const [orderChart, setOrderChart] = useState([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    analyticsApi.getSummary()
-      .then((res) => setAnalytics(res.data.data))
-      .catch(() => {})
+    Promise.all([
+      analyticsApi.getSummary(),
+      analyticsApi.getSubscriptionChart(),
+      analyticsApi.getOrderStats(),
+    ])
+      .then(([summaryRes, subChartRes, orderChartRes]) => {
+        setAnalytics(summaryRes.data.data);
+        setSubscriptionChart(subChartRes.data.data || []);
+        setOrderChart(orderChartRes.data.data || []);
+      })
+      .catch((err) => {
+        toast.error(err.response?.data?.message || 'Failed to load dashboard data');
+      })
       .finally(() => setLoading(false));
   }, []);
 
-  const demoSubscriptionData = [
-    { name: 'Mon', daily: 12, weekly: 5, monthly: 3 },
-    { name: 'Tue', daily: 15, weekly: 7, monthly: 4 },
-    { name: 'Wed', daily: 10, weekly: 6, monthly: 2 },
-    { name: 'Thu', daily: 18, weekly: 8, monthly: 5 },
-    { name: 'Fri', daily: 20, weekly: 9, monthly: 6 },
-    { name: 'Sat', daily: 25, weekly: 12, monthly: 7 },
-    { name: 'Sun', daily: 22, weekly: 10, monthly: 5 },
-  ];
+  if (loading) {
+    return (
+      <div className="loader-overlay">
+        <div className="loader" />
+      </div>
+    );
+  }
 
   return (
     <div className="animate-fade-in">
@@ -54,20 +65,18 @@ export default function AdminDashboard() {
         <span className="badge badge-success pulse">● Live</span>
       </div>
 
-      {/* Stats */}
       <div className="grid-stats mb-lg">
         <StatCard icon={Users} label="Total Customers" value={analytics?.totalCustomers} color="var(--info)" />
-        <StatCard icon={CalendarCheck} label="Active Subscriptions" value={analytics?.activeSubscriptions} color="var(--primary)" change="12% this week" />
+        <StatCard icon={CalendarCheck} label="Active Subscriptions" value={analytics?.activeSubscriptions} color="var(--primary)" />
         <StatCard icon={Package} label="Fruit Boxes" value={analytics?.totalFruitBoxes} color="var(--accent)" />
         <StatCard icon={CreditCard} label="Pending Payments" value={analytics?.pendingPayments} color="var(--warning)" />
       </div>
 
-      {/* Charts row */}
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 'var(--space-md)', marginBottom: 'var(--space-md)' }}>
+      <div className="dashboard-charts-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: 'var(--space-md)', marginBottom: 'var(--space-md)' }}>
         <div className="card">
-          <h3 className="mb-md" style={{ fontSize: '1rem' }}>📦 Subscription Types (This Week)</h3>
+          <h3 className="mb-md" style={{ fontSize: '1rem' }}>Subscription Types (Active)</h3>
           <ResponsiveContainer width="100%" height={220}>
-            <AreaChart data={demoSubscriptionData}>
+            <AreaChart data={subscriptionChart}>
               <CartesianGrid strokeDasharray="3 3" stroke={chartStyle.grid.stroke} />
               <XAxis dataKey="name" tick={{ fill: 'var(--text-muted)', fontSize: 12 }} />
               <YAxis tick={{ fill: 'var(--text-muted)', fontSize: 12 }} />
@@ -80,20 +89,19 @@ export default function AdminDashboard() {
         </div>
 
         <div className="card">
-          <h3 className="mb-md" style={{ fontSize: '1rem' }}>📊 Daily Orders</h3>
+          <h3 className="mb-md" style={{ fontSize: '1rem' }}>Daily Orders (Last 7 Days)</h3>
           <ResponsiveContainer width="100%" height={220}>
-            <BarChart data={demoSubscriptionData}>
+            <BarChart data={orderChart}>
               <CartesianGrid strokeDasharray="3 3" stroke={chartStyle.grid.stroke} />
               <XAxis dataKey="name" tick={{ fill: 'var(--text-muted)', fontSize: 12 }} />
               <YAxis tick={{ fill: 'var(--text-muted)', fontSize: 12 }} />
               <Tooltip contentStyle={chartStyle.tooltip} />
-              <Bar dataKey="daily" fill="var(--primary)" radius={[4,4,0,0]} />
+              <Bar dataKey="orders" fill="var(--primary)" radius={[4, 4, 0, 0]} />
             </BarChart>
           </ResponsiveContainer>
         </div>
       </div>
 
-      {/* Quick info */}
       <div className="card">
         <div className="flex items-center gap-sm mb-md">
           <Activity size={18} color="var(--primary)" />
@@ -105,8 +113,6 @@ export default function AdminDashboard() {
             { label: 'Database (MySQL)', status: 'Operational', color: 'badge-success' },
             { label: 'Cache (Redis)', status: 'Operational', color: 'badge-success' },
             { label: 'Scheduler', status: 'Running', color: 'badge-success' },
-            { label: 'SMS Service', status: 'Active', color: 'badge-info' },
-            { label: 'Report Engine', status: 'Ready', color: 'badge-success' },
           ].map(({ label, status, color }) => (
             <div key={label} className="flex items-center justify-between" style={{ padding: '8px 12px', background: 'var(--bg-elevated)', borderRadius: 'var(--radius-md)' }}>
               <span style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>{label}</span>

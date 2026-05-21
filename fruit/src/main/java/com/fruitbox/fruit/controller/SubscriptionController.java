@@ -1,57 +1,119 @@
 package com.fruitbox.fruit.controller;
 
+import com.fruitbox.fruit.dto.request.CreateSubscriptionRequest;
+import com.fruitbox.fruit.dto.response.ApiResponse;
+import com.fruitbox.fruit.dto.response.PagedResponse;
+import com.fruitbox.fruit.dto.response.SubscriptionResponse;
 import com.fruitbox.fruit.entity.Subscription;
+import com.fruitbox.fruit.service.PaymentService;
 import com.fruitbox.fruit.service.SubscriptionService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.List;
-import java.util.Map;
-
 @RestController
-@RequestMapping("/api/subscriptions")
+@RequestMapping("/api/v1/subscriptions")
+@Tag(name = "Subscriptions", description = "User subscription management endpoints")
+@Slf4j
 public class SubscriptionController {
 
     @Autowired
     private SubscriptionService subscriptionService;
 
-    // Helper method to get the logged-in user's email from the JWT Token
+    @Autowired
+    private PaymentService paymentService;
+
+    /**
+     * Helper method to get the logged-in user's email from the JWT Token
+     */
     private String getLoggedInUserEmail() {
         return SecurityContextHolder.getContext().getAuthentication().getName();
     }
 
-    // Customer: Create a new subscription
+    /**
+     * Create a new subscription
+     * @param request - Contains fruitBoxId, subscriptionType (DAILY/WEEKLY/MONTHLY), optional startDate
+     */
     @PostMapping("/subscribe")
-    public ResponseEntity<Subscription> subscribe(@RequestBody Map<String, String> request) {
+    @Operation(summary = "Create a new subscription", description = "Subscribe to a fruit box with DAILY, WEEKLY, or MONTHLY type")
+    public ResponseEntity<ApiResponse<SubscriptionResponse>> subscribe(
+            @Valid @RequestBody CreateSubscriptionRequest request) {
         String email = getLoggedInUserEmail();
-        Long boxId = Long.parseLong(request.get("boxId"));
-        String type = request.get("type"); // "DAILY", "WEEKLY", "MONTHLY"
+        log.info("User {} subscribing to box {} with type {}", email, request.getFruitBoxId(), request.getSubscriptionType());
 
-        Subscription newSub = subscriptionService.createSubscription(email, boxId, type);
-        return ResponseEntity.ok(newSub);
+        Subscription subscription = subscriptionService.createSubscription(
+                email, 
+                request.getFruitBoxId(), 
+                request.getSubscriptionType(),
+                request.getStartDate()
+        );
+        
+        SubscriptionResponse response = SubscriptionResponse.fromEntity(subscription);
+        return ResponseEntity
+                .status(HttpStatus.CREATED)
+                .body(ApiResponse.success("Subscription created successfully", response));
     }
 
-    // Customer: View their own subscriptions
+    /**
+     * Get customer's subscriptions with pagination
+     */
     @GetMapping("/my-subscriptions")
-    public ResponseEntity<List<Subscription>> getMySubscriptions() {
+    @Operation(summary = "Get customer subscriptions", description = "Retrieve all subscriptions for the authenticated customer")
+    public ResponseEntity<ApiResponse<PagedResponse<SubscriptionResponse>>> getMySubscriptions(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "20") int size) {
         String email = getLoggedInUserEmail();
-        return ResponseEntity.ok(subscriptionService.getCustomerSubscriptions(email));
+        
+        Pageable pageable = PageRequest.of(Math.max(page, 0), Math.min(Math.max(size, 1), 100));
+        Page<Subscription> subscriptions = subscriptionService.getCustomerSubscriptionsPageable(email, pageable);
+        PagedResponse<SubscriptionResponse> pagedResponse = PagedResponse.from(
+                subscriptions.map(s -> SubscriptionResponse.fromEntity(
+                        s, paymentService.getLatestPaymentStatusForSubscription(s))));
+
+        return ResponseEntity.ok(ApiResponse.success("Subscriptions retrieved", pagedResponse));
     }
 
-    // Customer: Cancel a subscription
+    /**
+     * Cancel a subscription
+     */
     @PutMapping("/{id}/cancel")
-    public ResponseEntity<Subscription> cancelSubscription(@PathVariable Long id) {
+    @Operation(summary = "Cancel subscription", description = "Cancel an existing subscription by ID")
+    public ResponseEntity<ApiResponse<SubscriptionResponse>> cancelSubscription(@PathVariable Long id) {
         String email = getLoggedInUserEmail();
-        return ResponseEntity.ok(subscriptionService.cancelSubscription(id, email));
+        log.info("User {} cancelling subscription {}", email, id);
+        
+        Subscription subscription = subscriptionService.cancelSubscription(id, email);
+        SubscriptionResponse response = SubscriptionResponse.fromEntity(subscription);
+        
+        return ResponseEntity.ok(ApiResponse.success("Subscription cancelled successfully", response));
     }
 
-    // Admin: View ALL subscriptions
+    /**
+     * Get all subscriptions (Admin only) with pagination
+     */
     @PreAuthorize("hasRole('ADMIN')")
     @GetMapping("/admin/all")
-    public ResponseEntity<List<Subscription>> getAllSubscriptions() {
-        return ResponseEntity.ok(subscriptionService.getAllSubscriptionsForAdmin());
+    @Operation(summary = "Get all subscriptions", description = "Retrieve all subscriptions with pagination (Admin only)")
+    public ResponseEntity<ApiResponse<PagedResponse<SubscriptionResponse>>> getAllSubscriptions(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "20") int size) {
+        
+        Pageable pageable = PageRequest.of(Math.max(page, 0), Math.min(Math.max(size, 1), 100));
+        Page<Subscription> subscriptions = subscriptionService.getAllSubscriptionsPageable(pageable);
+        PagedResponse<SubscriptionResponse> pagedResponse = PagedResponse.from(
+                subscriptions.map(s -> SubscriptionResponse.fromEntity(
+                        s, paymentService.getLatestPaymentStatusForSubscription(s))));
+
+        return ResponseEntity.ok(ApiResponse.success("All subscriptions retrieved", pagedResponse));
     }
 }
