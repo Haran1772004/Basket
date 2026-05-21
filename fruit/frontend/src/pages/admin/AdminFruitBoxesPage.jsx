@@ -3,7 +3,7 @@ import { fruitBoxApi } from '../../api/services';
 import { Plus, Edit3, ToggleLeft, ToggleRight, X } from 'lucide-react';
 import toast from 'react-hot-toast';
 
-const EMPTY_FORM = { name: '', description: '', price: '', active: true };
+const EMPTY_FORM = { name: '', description: '', contents: '', pricePerUnit: '', quantityInStock: '', active: true };
 
 function FruitBoxModal({ box, onClose, onSaved }) {
   const [form, setForm] = useState(box || EMPTY_FORM);
@@ -13,7 +13,10 @@ function FruitBoxModal({ box, onClose, onSaved }) {
 
   const handleSave = async (e) => {
     e.preventDefault();
-    if (!form.name.trim() || !form.price) { toast.error('Name and price are required'); return; }
+    if (!form.name.trim() || !form.description.trim() || !form.contents.trim() || !form.pricePerUnit || form.quantityInStock === '') { 
+      toast.error('All fields are required'); 
+      return; 
+    }
     setLoading(true);
     try {
       if (box?.id) {
@@ -45,11 +48,19 @@ function FruitBoxModal({ box, onClose, onSaved }) {
           </div>
           <div className="form-group">
             <label className="form-label">Description</label>
-            <textarea className="form-control" placeholder="Contents of the box..." rows={3} value={form.description} onChange={set('description')} />
+            <textarea className="form-control" placeholder="Brief description of the box..." rows={3} value={form.description} onChange={set('description')} />
+          </div>
+          <div className="form-group">
+            <label className="form-label">Contents</label>
+            <textarea className="form-control" placeholder="List of fruits/items in the box (e.g. Apples, Bananas, Oranges)" rows={2} value={form.contents} onChange={set('contents')} required />
           </div>
           <div className="form-group">
             <label className="form-label">Price (₹)</label>
-            <input type="number" className="form-control" placeholder="e.g. 50" min="20" max="200" value={form.price} onChange={set('price')} required />
+            <input type="number" className="form-control" placeholder="e.g. 50" min="0.01" max="10000" step="0.01" value={form.pricePerUnit} onChange={set('pricePerUnit')} required />
+          </div>
+          <div className="form-group">
+            <label className="form-label">Quantity in Stock</label>
+            <input type="number" className="form-control" placeholder="e.g. 10" min="0" value={form.quantityInStock} onChange={set('quantityInStock')} required />
           </div>
           <div className="flex gap-sm" style={{ marginTop: '8px' }}>
             <button type="button" className="btn btn-outline" onClick={onClose}>Cancel</button>
@@ -116,7 +127,9 @@ export default function AdminFruitBoxesPage() {
                 <th>#</th>
                 <th>Name</th>
                 <th>Description</th>
+                <th>Contents</th>
                 <th>Price</th>
+                <th>Stock</th>
                 <th>Status</th>
                 <th>Actions</th>
               </tr>
@@ -126,16 +139,18 @@ export default function AdminFruitBoxesPage() {
                 <tr key={b.id}>
                   <td style={{ color: 'var(--text-muted)' }}>{i + 1}</td>
                   <td style={{ fontWeight: 600 }}>{b.name}</td>
-                  <td style={{ maxWidth: 240, color: 'var(--text-muted)' }} className="truncate">{b.description}</td>
+                  <td style={{ maxWidth: 200, color: 'var(--text-muted)' }} className="truncate">{b.description}</td>
+                  <td style={{ maxWidth: 200, color: 'var(--text-muted)' }} className="truncate">{b.contents}</td>
                   <td>
                     <span style={{
                       background: 'var(--primary-glow)', color: 'var(--primary)',
                       border: '1px solid rgba(34,197,94,0.25)', padding: '3px 10px',
                       borderRadius: 'var(--radius-full)', fontSize: '0.9rem', fontWeight: 700
                     }}>
-                      ₹{b.price}
+                      ₹{b.pricePerUnit}
                     </span>
                   </td>
+                  <td>{b.quantityInStock}</td>
                   <td>
                     <span className={`badge ${b.active ? 'badge-success' : 'badge-error'}`}>
                       {b.active ? 'Active' : 'Inactive'}

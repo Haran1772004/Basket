@@ -217,6 +217,32 @@ public class UserService {
         return jwtUtils.getEmailFromToken(token);
     }
 
+    /**
+     * Create an admin user (used for initialization)
+     */
+    public User createAdminUser(String email, String password, String firstName, String lastName) {
+        // Check if admin already exists
+        if (userRepository.existsByEmail(email)) {
+            log.info("Admin user with email {} already exists", email);
+            return userRepository.findByEmail(email).get();
+        }
+
+        User admin = User.builder()
+                .username("admin")
+                .email(email)
+                .phone("+9876543210")
+                .passwordHash(passwordEncoder.encode(password))
+                .firstName(firstName)
+                .lastName(lastName)
+                .role(User.UserRole.ADMIN)
+                .status(User.UserStatus.ACTIVE)
+                .build();
+
+        User savedAdmin = userRepository.save(admin);
+        log.info("Admin user created successfully with email: {}", email);
+        return savedAdmin;
+    }
+
     // #region agent log
     private static void agentDebugLog(String hypothesisId, String location, String message, Map<String, Object> data) {
         try {

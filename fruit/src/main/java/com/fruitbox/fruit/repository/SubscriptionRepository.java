@@ -4,6 +4,8 @@ import com.fruitbox.fruit.entity.Subscription;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
@@ -13,13 +15,22 @@ public interface SubscriptionRepository extends JpaRepository<Subscription, Long
     List<Subscription> findByUserId(Long userId);
     
     /**
-     * Get paginated subscriptions for a user, ordered by creation date (newest first)
+     * Get paginated subscriptions for a user with eager loading of User and FruitBox
      */
-    Page<Subscription> findByUserIdOrderByCreatedAtDesc(Long userId, Pageable pageable);
+    @Query("SELECT DISTINCT s FROM Subscription s " +
+           "JOIN FETCH s.user " +
+           "JOIN FETCH s.fruitBox " +
+           "WHERE s.user.id = :userId " +
+           "ORDER BY s.createdAt DESC")
+    Page<Subscription> findByUserIdOrderByCreatedAtDesc(@Param("userId") Long userId, Pageable pageable);
     
     /**
-     * Get paginated subscriptions, ordered by creation date (newest first)
+     * Get paginated subscriptions with eager loading, ordered by creation date (newest first)
      */
+    @Query("SELECT DISTINCT s FROM Subscription s " +
+           "JOIN FETCH s.user " +
+           "JOIN FETCH s.fruitBox " +
+           "ORDER BY s.createdAt DESC")
     Page<Subscription> findAllByOrderByCreatedAtDesc(Pageable pageable);
     
     // Subscription status queries

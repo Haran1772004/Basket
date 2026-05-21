@@ -3,13 +3,17 @@ package com.fruitbox.fruit.dto.response;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import lombok.*;
 
+import java.io.Serializable;
+
 @Getter
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
 @JsonInclude(JsonInclude.Include.NON_NULL)
-public class AuthResponse {
+public class AuthResponse implements Serializable {
+
+    private static final long serialVersionUID = 1L;
 
     private String accessToken;
     private String refreshToken;
@@ -24,7 +28,9 @@ public class AuthResponse {
     @AllArgsConstructor
     @Builder
     @JsonInclude(JsonInclude.Include.NON_NULL)
-    public static class UserResponse {
+    public static class UserResponse implements Serializable {
+
+        private static final long serialVersionUID = 1L;
         private Long id;
         private String username;
         private String email;

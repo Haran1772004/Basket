@@ -3,6 +3,7 @@ package com.fruitbox.fruit.dto.response;
 import com.fruitbox.fruit.entity.Notification;
 import lombok.*;
 
+import java.io.Serializable;
 import java.time.LocalDateTime;
 
 @Getter
@@ -10,7 +11,9 @@ import java.time.LocalDateTime;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
-public class NotificationResponse {
+public class NotificationResponse implements Serializable {
+
+    private static final long serialVersionUID = 1L;
     private Long id;
     private String notificationType;
     private String title;

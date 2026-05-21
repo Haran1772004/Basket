@@ -3,6 +3,7 @@ package com.fruitbox.fruit.dto.response;
 import com.fruitbox.fruit.entity.Payment;
 import lombok.*;
 
+import java.io.Serializable;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
@@ -11,7 +12,9 @@ import java.time.LocalDateTime;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
-public class PaymentResponse {
+public class PaymentResponse implements Serializable {
+
+    private static final long serialVersionUID = 1L;
     private Long id;
     private Long subscriptionId;
     private Long orderId;

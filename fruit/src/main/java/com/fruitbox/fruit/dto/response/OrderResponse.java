@@ -3,6 +3,7 @@ package com.fruitbox.fruit.dto.response;
 import com.fruitbox.fruit.entity.Order;
 import lombok.*;
 
+import java.io.Serializable;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -12,7 +13,9 @@ import java.time.LocalDateTime;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
-public class OrderResponse {
+public class OrderResponse implements Serializable {
+
+    private static final long serialVersionUID = 1L;
     private Long id;
     private String orderNumber;
     private Long subscriptionId;

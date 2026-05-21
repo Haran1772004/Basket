@@ -13,8 +13,9 @@ import java.util.List;
 @AllArgsConstructor
 @Builder
 @JsonInclude(JsonInclude.Include.NON_NULL)
-// 2. Added implements Serializable here
-public class PagedResponse<T> implements Serializable { 
+public class PagedResponse<T> implements Serializable {
+
+    private static final long serialVersionUID = 1L;
     
     private List<T> content;
     private int pageNumber;

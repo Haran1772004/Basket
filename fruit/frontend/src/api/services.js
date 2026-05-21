@@ -39,6 +39,8 @@ export const notificationApi = {
 export const userApi = {
   getAllUsers: (page = 0, size = 20) =>
     api.get(`/admin/users?page=${page}&size=${size}`),
+  getUserById: (id) =>
+    api.get(`/admin/users/${id}`),
 };
 
 export const analyticsApi = {
