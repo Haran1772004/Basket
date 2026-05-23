@@ -3,13 +3,17 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useAuth } from '../../context/AuthContext';
+import { useLanguage } from '../../context/LanguageContext';
 import { loginSchema } from '../../schemas/authSchemas';
-import { Leaf, Eye, EyeOff, LogIn } from 'lucide-react';
+import { Eye, EyeOff, LogIn, Globe } from 'lucide-react';
+import auroLogo from '../../assets/auro_logo.png';
+import Footer from '../../components/Footer';
 import toast from 'react-hot-toast';
 import './Auth.css';
 
 export default function LoginPage() {
   const { login } = useAuth();
+  const { t, language, toggleLanguage } = useLanguage();
   const navigate = useNavigate();
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -37,66 +41,79 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="auth-page">
-      <div className="auth-bg">
-        <div className="auth-blob blob-1" />
-        <div className="auth-blob blob-2" />
-      </div>
+    <div className="auth-page-wrapper">
+      <div className="auth-page">
+        {/* Language Toggle */}
+        <button 
+          onClick={toggleLanguage}
+          className="language-toggle"
+          title={language === 'EN' ? 'Switch to Tamil' : 'Switch to English'}
+        >
+          <Globe size={18} />
+          <span>{language}</span>
+        </button>
 
-      <div className="auth-card animate-slide-up">
-        <div className="auth-logo">
-          <Leaf size={28} />
-          <span>FruitBasket</span>
+        <div className="auth-bg">
+          <div className="auth-blob blob-1" />
+          <div className="auth-blob blob-2" />
         </div>
-        <h1 className="auth-title">Welcome back</h1>
-        <p className="auth-subtitle">Sign in to your account to continue</p>
 
-        <form onSubmit={handleSubmit(onSubmit)} className="auth-form" noValidate>
-          <div className="form-group">
-            <label className="form-label" htmlFor="login-email">Email Address</label>
-            <input
-              id="login-email"
-              type="email"
-              className={`form-control ${errors.email ? 'error' : ''}`}
-              placeholder="you@example.com"
-              {...register('email')}
-              autoComplete="email"
-            />
-            {errors.email && <span className="form-error">{errors.email.message}</span>}
+        <div className="auth-card animate-slide-up">
+          <div className="auth-logo">
+            <img src={auroLogo} alt="Auro Box" className="auth-logo-img" />
+            <span>{t('appName')}</span>
           </div>
+          <h1 className="auth-title">{t('login')}</h1>
+          <p className="auth-subtitle">{t('loginDesc')}</p>
 
-          <div className="form-group">
-            <label className="form-label" htmlFor="login-password">Password</label>
-            <div className="input-wrapper">
+          <form onSubmit={handleSubmit(onSubmit)} className="auth-form" noValidate>
+            <div className="form-group">
+              <label className="form-label" htmlFor="login-email">{t('email')}</label>
               <input
-                id="login-password"
-                type={showPassword ? 'text' : 'password'}
-                className={`form-control ${errors.password ? 'error' : ''}`}
-                placeholder="Your password"
-                {...register('password')}
-                autoComplete="current-password"
+                id="login-email"
+                type="email"
+                className={`form-control ${errors.email ? 'error' : ''}`}
+                placeholder="you@example.com"
+                {...register('email')}
+                autoComplete="email"
               />
-              <button
-                type="button"
-                className="toggle-password"
-                onClick={() => setShowPassword(!showPassword)}
-                tabIndex={-1}
-              >
-                {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
-              </button>
+              {errors.email && <span className="form-error">{errors.email.message}</span>}
             </div>
-            {errors.password && <span className="form-error">{errors.password.message}</span>}
-          </div>
 
-          <button type="submit" className="btn btn-primary btn-full" disabled={loading}>
-            {loading ? 'Signing in...' : <><LogIn size={16} /> Sign In</>}
-          </button>
-        </form>
+            <div className="form-group">
+              <label className="form-label" htmlFor="login-password">{t('password')}</label>
+              <div className="input-wrapper">
+                <input
+                  id="login-password"
+                  type={showPassword ? 'text' : 'password'}
+                  className={`form-control ${errors.password ? 'error' : ''}`}
+                  placeholder={t('password')}
+                  {...register('password')}
+                  autoComplete="current-password"
+                />
+                <button
+                  type="button"
+                  className="toggle-password"
+                  onClick={() => setShowPassword(!showPassword)}
+                  tabIndex={-1}
+                >
+                  {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+                </button>
+              </div>
+              {errors.password && <span className="form-error">{errors.password.message}</span>}
+            </div>
 
-        <p className="auth-footer">
-          Don&apos;t have an account? <Link to="/register">Create one</Link>
-        </p>
+            <button type="submit" className="btn btn-primary btn-full" disabled={loading}>
+              {loading ? 'Signing in...' : <><LogIn size={16} /> {t('loginBtn')}</>}
+            </button>
+          </form>
+
+          <p className="auth-footer">
+            {t('noAccount')} <Link to="/register">{t('register')}</Link>
+          </p>
+        </div>
       </div>
+      <Footer />
     </div>
   );
 }

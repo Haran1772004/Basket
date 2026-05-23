@@ -74,3 +74,34 @@
 {"sessionId":"e98a13","hypothesisId":"H4","location":"UserService.generateAuthResponse","message":"tokens generated successfully","data":{accessTokenLength:311},"timestamp":1779384386417}
 {"sessionId":"e98a13","hypothesisId":"H4","location":"UserService.generateAuthResponse","message":"generating tokens after register/login","data":{emailPresent:true, userId:15},"timestamp":1779384834846}
 {"sessionId":"e98a13","hypothesisId":"H4","location":"UserService.generateAuthResponse","message":"tokens generated successfully","data":{accessTokenLength:320},"timestamp":1779384834853}
+{"sessionId":"e98a13","hypothesisId":"H1","location":"JwtUtils.<init>","message":"raw secret key size before derivation","data":{rawBitLength:560, hs512MinBits:512, rawByteLength:70, belowMinimum:false},"timestamp":1779386188485}
+{"sessionId":"e98a13","hypothesisId":"H2","location":"JwtUtils.<init>","message":"derived key size after SHA-512 if needed","data":{derivedBitLength:560, derivedByteLength:70},"timestamp":1779386188487}
+{"sessionId":"e98a13","hypothesisId":"H3","location":"JwtUtils.<init>","message":"SecretKey created successfully","data":{algorithm:HmacSHA512},"timestamp":1779386188490}
+{"sessionId":"e98a13","hypothesisId":"H1","location":"JwtUtils.<init>","message":"raw secret key size before derivation","data":{hs512MinBits:512, rawByteLength:70, belowMinimum:false, rawBitLength:560},"timestamp":1779386406253}
+{"sessionId":"e98a13","hypothesisId":"H2","location":"JwtUtils.<init>","message":"derived key size after SHA-512 if needed","data":{derivedBitLength:560, derivedByteLength:70},"timestamp":1779386406257}
+{"sessionId":"e98a13","hypothesisId":"H3","location":"JwtUtils.<init>","message":"SecretKey created successfully","data":{algorithm:HmacSHA512},"timestamp":1779386406261}
+{"sessionId":"e98a13","hypothesisId":"H1","location":"JwtUtils.<init>","message":"raw secret key size before derivation","data":{rawBitLength:560, hs512MinBits:512, rawByteLength:70, belowMinimum:false},"timestamp":1779386446930}
+{"sessionId":"e98a13","hypothesisId":"H2","location":"JwtUtils.<init>","message":"derived key size after SHA-512 if needed","data":{derivedBitLength:560, derivedByteLength:70},"timestamp":1779386446932}
+{"sessionId":"e98a13","hypothesisId":"H3","location":"JwtUtils.<init>","message":"SecretKey created successfully","data":{algorithm:HmacSHA512},"timestamp":1779386446940}
+{"sessionId":"e98a13","hypothesisId":"H1","location":"JwtUtils.<init>","message":"raw secret key size before derivation","data":{rawBitLength:560, hs512MinBits:512, rawByteLength:70, belowMinimum:false},"timestamp":1779388256838}
+{"sessionId":"e98a13","hypothesisId":"H2","location":"JwtUtils.<init>","message":"derived key size after SHA-512 if needed","data":{derivedBitLength:560, derivedByteLength:70},"timestamp":1779388256841}
+{"sessionId":"e98a13","hypothesisId":"H3","location":"JwtUtils.<init>","message":"SecretKey created successfully","data":{algorithm:HmacSHA512},"timestamp":1779388256846}
+{"sessionId":"e98a13","hypothesisId":"H1","location":"JwtUtils.<init>","message":"raw secret key size before derivation","data":{belowMinimum:false, rawByteLength:70, hs512MinBits:512, rawBitLength:560},"timestamp":1779554944983}
+{"sessionId":"e98a13","hypothesisId":"H2","location":"JwtUtils.<init>","message":"derived key size after SHA-512 if needed","data":{derivedByteLength:70, derivedBitLength:560},"timestamp":1779554944988}
+{"sessionId":"e98a13","hypothesisId":"H3","location":"JwtUtils.<init>","message":"SecretKey created successfully","data":{algorithm:HmacSHA512},"timestamp":1779554944992}
+{"sessionId":"e98a13","hypothesisId":"H4","location":"UserService.generateAuthResponse","message":"generating tokens after register/login","data":{emailPresent:true, userId:15},"timestamp":1779555897829}
+{"sessionId":"e98a13","hypothesisId":"H4","location":"UserService.generateAuthResponse","message":"generating tokens after register/login","data":{emailPresent:true, userId:15},"timestamp":1779555897834}
+{"sessionId":"e98a13","hypothesisId":"H4","location":"UserService.generateAuthResponse","message":"tokens generated successfully","data":{accessTokenLength:320},"timestamp":1779555898023}
+{"sessionId":"e98a13","hypothesisId":"H4","location":"UserService.generateAuthResponse","message":"tokens generated successfully","data":{accessTokenLength:320},"timestamp":1779555898025}
+{"sessionId":"e98a13","hypothesisId":"H4","location":"UserService.generateAuthResponse","message":"generating tokens after register/login","data":{emailPresent:true, userId:14},"timestamp":1779556077430}
+{"sessionId":"e98a13","hypothesisId":"H4","location":"UserService.generateAuthResponse","message":"tokens generated successfully","data":{accessTokenLength:311},"timestamp":1779556077435}
+{"sessionId":"e98a13","hypothesisId":"H4","location":"UserService.generateAuthResponse","message":"generating tokens after register/login","data":{emailPresent:true, userId:14},"timestamp":1779557210642}
+{"sessionId":"e98a13","hypothesisId":"H4","location":"UserService.generateAuthResponse","message":"tokens generated successfully","data":{accessTokenLength:311},"timestamp":1779557210693}
+{"sessionId":"e98a13","hypothesisId":"H4","location":"UserService.generateAuthResponse","message":"generating tokens after register/login","data":{emailPresent:true, userId:16},"timestamp":1779558049831}
+{"sessionId":"e98a13","hypothesisId":"H4","location":"UserService.generateAuthResponse","message":"tokens generated successfully","data":{accessTokenLength:312},"timestamp":1779558049848}
+{"sessionId":"e98a13","hypothesisId":"H4","location":"UserService.generateAuthResponse","message":"generating tokens after register/login","data":{emailPresent:true, userId:16},"timestamp":1779558093508}
+{"sessionId":"e98a13","hypothesisId":"H4","location":"UserService.generateAuthResponse","message":"tokens generated successfully","data":{accessTokenLength:312},"timestamp":1779558093511}
+{"sessionId":"e98a13","hypothesisId":"H4","location":"UserService.generateAuthResponse","message":"generating tokens after register/login","data":{emailPresent:true, userId:15},"timestamp":1779559037154}
+{"sessionId":"e98a13","hypothesisId":"H4","location":"UserService.generateAuthResponse","message":"tokens generated successfully","data":{accessTokenLength:320},"timestamp":1779559037168}
+{"sessionId":"e98a13","hypothesisId":"H4","location":"UserService.generateAuthResponse","message":"generating tokens after register/login","data":{emailPresent:true, userId:14},"timestamp":1779560832041}
+{"sessionId":"e98a13","hypothesisId":"H4","location":"UserService.generateAuthResponse","message":"tokens generated successfully","data":{accessTokenLength:311},"timestamp":1779560832047}

@@ -232,7 +232,7 @@ export default function AdminSubscriptionsPage() {
                         textDecoration: 'underline',
                         transition: 'opacity var(--transition)'
                       }}
-                      onClick={() => handleCustomerClick(s.customerId)}
+                      onClick={() => handleCustomerClick(s.userId)}
                       onMouseEnter={(e) => e.target.style.opacity = '0.8'}
                       onMouseLeave={(e) => e.target.style.opacity = '1'}
                     >

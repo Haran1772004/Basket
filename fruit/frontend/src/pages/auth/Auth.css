@@ -1,5 +1,12 @@
 /* ── Auth page layout ──────────────────────────────────────── */
+.auth-page-wrapper {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
 .auth-page {
+  flex: 1;
   min-height: 100vh;
   display: flex;
   align-items: center;
@@ -42,6 +49,36 @@
   50% { transform: translate(20px, -20px) scale(1.05); }
 }
 
+/* Language Toggle */
+.language-toggle {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  background: rgba(76, 175, 80, 0.15);
+  border: 1px solid rgba(76, 175, 80, 0.3);
+  border-radius: 24px;
+  color: var(--primary);
+  font-weight: 600;
+  font-size: 0.85rem;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.language-toggle:hover {
+  background: rgba(76, 175, 80, 0.25);
+  border-color: var(--primary);
+  transform: translateY(-2px);
+}
+
+.language-toggle svg {
+  flex-shrink: 0;
+}
+
 .auth-card {
   background: var(--bg-card);
   border: 1px solid var(--border);
@@ -62,20 +99,29 @@
   gap: var(--space-sm);
   font-family: var(--font-display);
   font-weight: 800;
-  font-size: 1.25rem;
+  font-size: 1.4rem;
   color: var(--primary);
   margin-bottom: var(--space-lg);
+  justify-content: center;
+}
+
+.logo-emoji {
+  font-size: 2rem;
+  display: inline-flex;
+  align-items: center;
 }
 
 .auth-title {
   font-size: 1.75rem;
   margin-bottom: 6px;
+  text-align: center;
 }
 
 .auth-subtitle {
   color: var(--text-muted);
   font-size: 0.875rem;
   margin-bottom: var(--space-xl);
+  text-align: center;
 }
 
 .auth-form {
@@ -134,3 +180,13 @@
   .auth-card, .auth-card-wide { padding: var(--space-lg); }
   .form-grid-2 { grid-template-columns: 1fr; }
 }
+
+/* Auro Logo in auth pages */
+.auth-logo-img {
+  width: 52px;
+  height: 52px;
+  object-fit: contain;
+  border-radius: 50%;
+  filter: drop-shadow(0 2px 8px rgba(34,197,94,0.25));
+}
+
