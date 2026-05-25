@@ -105,3 +105,24 @@
 {"sessionId":"e98a13","hypothesisId":"H4","location":"UserService.generateAuthResponse","message":"tokens generated successfully","data":{accessTokenLength:320},"timestamp":1779559037168}
 {"sessionId":"e98a13","hypothesisId":"H4","location":"UserService.generateAuthResponse","message":"generating tokens after register/login","data":{emailPresent:true, userId:14},"timestamp":1779560832041}
 {"sessionId":"e98a13","hypothesisId":"H4","location":"UserService.generateAuthResponse","message":"tokens generated successfully","data":{accessTokenLength:311},"timestamp":1779560832047}
+{"sessionId":"e98a13","hypothesisId":"H1","location":"JwtUtils.<init>","message":"raw secret key size before derivation","data":{rawBitLength:560, hs512MinBits:512, rawByteLength:70, belowMinimum:false},"timestamp":1779706732160}
+{"sessionId":"e98a13","hypothesisId":"H2","location":"JwtUtils.<init>","message":"derived key size after SHA-512 if needed","data":{derivedBitLength:560, derivedByteLength:70},"timestamp":1779706732161}
+{"sessionId":"e98a13","hypothesisId":"H3","location":"JwtUtils.<init>","message":"SecretKey created successfully","data":{algorithm:HmacSHA512},"timestamp":1779706732163}
+{"sessionId":"e98a13","hypothesisId":"H1","location":"JwtUtils.<init>","message":"raw secret key size before derivation","data":{rawBitLength:800, hs512MinBits:512, rawByteLength:100, belowMinimum:false},"timestamp":1779707486029}
+{"sessionId":"e98a13","hypothesisId":"H2","location":"JwtUtils.<init>","message":"derived key size after SHA-512 if needed","data":{derivedBitLength:800, derivedByteLength:100},"timestamp":1779707486030}
+{"sessionId":"e98a13","hypothesisId":"H3","location":"JwtUtils.<init>","message":"SecretKey created successfully","data":{algorithm:HmacSHA512},"timestamp":1779707486060}
+{"sessionId":"e98a13","hypothesisId":"H1","location":"JwtUtils.<init>","message":"raw secret key size before derivation","data":{rawBitLength:800, hs512MinBits:512, rawByteLength:100, belowMinimum:false},"timestamp":1779707819408}
+{"sessionId":"e98a13","hypothesisId":"H2","location":"JwtUtils.<init>","message":"derived key size after SHA-512 if needed","data":{derivedBitLength:800, derivedByteLength:100},"timestamp":1779707819410}
+{"sessionId":"e98a13","hypothesisId":"H3","location":"JwtUtils.<init>","message":"SecretKey created successfully","data":{algorithm:HmacSHA512},"timestamp":1779707819425}
+{"sessionId":"e98a13","hypothesisId":"H1","location":"JwtUtils.<init>","message":"raw secret key size before derivation","data":{hs512MinBits:512, rawByteLength:100, belowMinimum:false, rawBitLength:800},"timestamp":1779707985985}
+{"sessionId":"e98a13","hypothesisId":"H2","location":"JwtUtils.<init>","message":"derived key size after SHA-512 if needed","data":{derivedByteLength:100, derivedBitLength:800},"timestamp":1779707985987}
+{"sessionId":"e98a13","hypothesisId":"H3","location":"JwtUtils.<init>","message":"SecretKey created successfully","data":{algorithm:HmacSHA512},"timestamp":1779707985990}
+{"sessionId":"e98a13","hypothesisId":"H1","location":"JwtUtils.<init>","message":"raw secret key size before derivation","data":{hs512MinBits:512, rawByteLength:100, belowMinimum:false, rawBitLength:800},"timestamp":1779708878461}
+{"sessionId":"e98a13","hypothesisId":"H2","location":"JwtUtils.<init>","message":"derived key size after SHA-512 if needed","data":{derivedByteLength:100, derivedBitLength:800},"timestamp":1779708878462}
+{"sessionId":"e98a13","hypothesisId":"H3","location":"JwtUtils.<init>","message":"SecretKey created successfully","data":{algorithm:HmacSHA512},"timestamp":1779708878468}
+{"sessionId":"e98a13","hypothesisId":"H1","location":"JwtUtils.<init>","message":"raw secret key size before derivation","data":{belowMinimum:false, rawByteLength:100, hs512MinBits:512, rawBitLength:800},"timestamp":1779709262522}
+{"sessionId":"e98a13","hypothesisId":"H2","location":"JwtUtils.<init>","message":"derived key size after SHA-512 if needed","data":{derivedByteLength:100, derivedBitLength:800},"timestamp":1779709262523}
+{"sessionId":"e98a13","hypothesisId":"H3","location":"JwtUtils.<init>","message":"SecretKey created successfully","data":{algorithm:HmacSHA512},"timestamp":1779709262526}
+{"sessionId":"e98a13","hypothesisId":"H1","location":"JwtUtils.<init>","message":"raw secret key size before derivation","data":{rawBitLength:800, belowMinimum:false, rawByteLength:100, hs512MinBits:512},"timestamp":1779709541861}
+{"sessionId":"e98a13","hypothesisId":"H2","location":"JwtUtils.<init>","message":"derived key size after SHA-512 if needed","data":{derivedByteLength:100, derivedBitLength:800},"timestamp":1779709541862}
+{"sessionId":"e98a13","hypothesisId":"H3","location":"JwtUtils.<init>","message":"SecretKey created successfully","data":{algorithm:HmacSHA512},"timestamp":1779709541866}
